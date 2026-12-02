@@ -1,9 +1,8 @@
-#Виртуальное окружение
-.venv/
+# Виртуальное окружение
 venv/
 env/
 
-# Скомпилированные файлы Pytnon
+# Скомпилированные файлы Python
 __pycache__/
 *.py[cod]
 *$py.class
@@ -11,3 +10,8 @@ __pycache__/
 # Файлы ОС
 .DS_Store
 Thumbs.db
+
+# Файлы баз данных
+*.db
+*.sqlite
+*.sqlite3
