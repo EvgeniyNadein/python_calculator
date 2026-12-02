@@ -17,6 +17,32 @@ def get_number(prompt: str) -> Optional[float]:
         except ValueError:
             print("Ошибка: введите корректное число или 'выход'!")
 
+def show_statistics():
+    """Получает статистику из БД и выводит её на экран."""
+    stats = db_manager.get_statistics()
+    
+    print("\n--- Статистика вычислений ---")
+    if stats["total_count"] == 0:
+        print("История вычислений пока пуста.")
+    else:
+        print(f"Всего вычислений: {stats['total_count']}")
+        print(f"Средний результат: {stats['average_result']:.2f}")
+        print(f"Максимальный результат: {stats['max_result']}")
+        print(f"Минимальный результат: {stats['min_result']}")
+
+
+def handle_search():
+    """Запрашивает ключевое слово и выводит найденные записи."""
+    keyword = input("Введите число или часть выражения для поиска: ")
+    records = db_manager.search_history(keyword)
+    
+    print(f"\n--- Результаты поиска по запросу '{keyword}' ---")
+    if not records:
+        print("Ничего не найдено.")
+    else:
+        for rec_id, expr, res, ts in records:
+            print(f"[{ts}] {expr} = {res}")
+
 def main():
     print("=== Модульный Калькулятор v3.0 (с историей) ===")
 
@@ -27,6 +53,8 @@ def main():
         print("1. Выполнить вычисление")
         print("2. Показать историю (последние 10)")
         print("3. Очистить историю")
+        print("4. Показать статистику")
+        print("5. Поиск по истории")
         print("0. Выход")
 
         choice = input("Выберите действие: ")
@@ -41,10 +69,14 @@ def main():
         elif choice == '3':
             db_manager.clear_history()
             print("История очищена.")
+        elif choice == '4':
+            show_statistics()
+        elif choice == '5':
+            handle_search()
         else:
             print("Неверный выбор. Попробуйте снова.")
 
-ef perform_calculation():
+def perform_calculation():
     """Выполняет вычисление и сохраняет результат в БД."""
     num1 = get_number("Введите первое число: ")
     num2 = get_number("Введите второе число: ")

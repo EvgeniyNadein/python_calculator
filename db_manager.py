@@ -101,3 +101,55 @@ def clear_history():
     
     conn.commit()
     conn.close()
+
+def get_statistics() -> dict:
+    """
+    Возвращает статистику по всем вычислениям в базе данных.
+    
+    Returns:
+        dict: Словарь со статистикой:
+            - total_count (int): Общее количество вычислений.
+            - average_result (float | None): Среднее значение результатов.
+            - max_result (float | None): Самое большое значение результата.
+            - min_result (float | None): Самое маленькое значение результата.
+    """
+    conn = get_connection()
+    cursor = conn.cursor()
+    
+    cursor.execute(
+        "SELECT COUNT(result), AVG(result), MAX(result), MIN(result) FROM history"
+    )
+    
+    row = cursor.fetchone()
+    conn.close()
+    
+    return {
+        "total_count": row[0],
+        "average_result": row[1],
+        "max_result": row[2],
+        "min_result": row[3]
+    }
+
+def search_history(keyword: str) -> list:
+    """
+    Ищет записи в истории вычислений по ключевому слову или символу в выражении.
+    
+    Args:
+        keyword (str): Ключевое слово или число для поиска (например, "5").
+    
+    Returns:
+        list: Список кортежей (id, expression, result, timestamp).
+    """
+    conn = get_connection()
+    cursor = conn.cursor()
+    
+    cursor.execute(
+        "SELECT id, expression, result, timestamp FROM history WHERE expression LIKE ? ORDER BY id DESC",
+        (f"%{keyword}%",)
+    )
+    
+    records = cursor.fetchall()
+    conn.close()
+    
+    return records
+
